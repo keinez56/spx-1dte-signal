@@ -1,0 +1,153 @@
+<title>QQQ LEAP 組合研究｜SPX 1DTE 訊號台</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&family=Noto+Sans+TC:wght@400;500;700&display=swap">
+<style>
+/* 與訊號台 template.html 相同的色票與字體，方便兩頁並排使用 */
+:root{
+  --bg:#f3f5f8; --panel:#ffffff; --ink:#152033; --muted:#5b6678; --line:#d9dee7;
+  --accent:#1f5fbf; --sell:#127a52; --sell-bg:#e3f4ec; --small:#9a6a00; --small-bg:#fbf1d9;
+  --skip:#a2372f; --skip-bg:#f8e5e3; --grid:#e8ecf2;
+  --f-display:"IBM Plex Sans","Noto Sans TC",system-ui,sans-serif;
+  --f-body:"Noto Sans TC","IBM Plex Sans",system-ui,sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root{
+  --bg:#0f141c; --panel:#171e29; --ink:#e6ebf3; --muted:#97a2b4; --line:#2a3443;
+  --accent:#6ea3ff; --sell:#4cc795; --sell-bg:#15332a; --small:#e7b54d; --small-bg:#3a2e12;
+  --skip:#f08a80; --skip-bg:#3d1f1d; --grid:#222b38; color-scheme:dark}}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.6;margin:0}
+.wrap{max-width:1080px;margin:0 auto;padding:28px 16px 64px;display:flex;flex-direction:column;gap:28px}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;margin:0;line-height:1.25}
+h1{font-size:1.5rem;font-weight:600} h2{font-size:1.15rem;font-weight:600} h3{font-size:1rem;font-weight:600}
+.eyebrow{font-size:.75rem;letter-spacing:.08em;color:var(--muted);font-family:var(--f-display);font-weight:500}
+.muted{color:var(--muted)} .small{font-size:.85rem}
+section{display:flex;flex-direction:column;gap:14px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px 20px;min-width:0}
+header.top{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
+a{color:var(--accent)}
+.tbl{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.88rem}
+th{text-align:left;font-weight:500;color:var(--muted);font-size:.78rem;border-bottom:1px solid var(--line);padding:6px 8px;white-space:nowrap;font-family:var(--f-display)}
+td{padding:6px 8px;border-bottom:1px solid var(--grid);vertical-align:top}
+td.n,th.n{text-align:right;white-space:nowrap;font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+tr.hl td{background:color-mix(in srgb,var(--accent) 7%,transparent)}
+ul.pts{margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:6px;max-width:80ch}
+ul.notes{margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:4px;max-width:80ch;color:var(--muted);font-size:.9rem}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px 16px}
+.form label{display:flex;flex-direction:column;gap:4px;font-size:.8rem;color:var(--muted)}
+.form input{font:inherit;font-family:var(--f-mono);padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink);min-width:0}
+.form input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
+.card h3{margin-bottom:4px}
+.card .stat{display:flex;gap:18px;margin:8px 0;font-family:var(--f-mono);font-size:.9rem}
+.card .stat span{display:block;font-family:var(--f-body);font-size:.74rem;color:var(--muted)}
+.card table{font-size:.85rem}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px 18px}
+.kv div{display:flex;flex-direction:column}
+.kv b{font-family:var(--f-mono);font-weight:500;font-size:1.05rem}
+.kv span{font-size:.78rem;color:var(--muted)}
+.warn{color:var(--small);font-size:.88rem}
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div>
+      <div class="eyebrow">QQQ LEAP call 組合 · 回測研究整理</div>
+      <h1>QQQ LEAP 組合研究</h1>
+    </div>
+    <div class="muted small">更新於 <span id="upd"></span> · <a href="./">回到 SPX 1DTE 訊號台</a></div>
+  </header>
+
+  <section>
+    <h2>主要發現</h2>
+    <div class="panel"><ul class="pts" id="findings"></ul></div>
+  </section>
+
+  <section>
+    <h2>候選組合與試算</h2>
+    <div class="panel">
+      <div class="form">
+        <label>總資產（美元）<input id="in-assets" type="number" min="0" step="1000" inputmode="decimal" placeholder="例如 300000"></label>
+        <label>SPX 指數<input id="in-spx" type="number" min="0" step="1" inputmode="decimal"></label>
+        <label>賣 put 名目倍數<input id="in-mult" type="number" min="0" step="0.1" inputmode="decimal"></label>
+      </div>
+      <p class="muted small" style="margin:10px 0 0">數字只在這個瀏覽器裡計算，不會送出或儲存。SPX 指數預設取自訊號台最近一次的收盤價<span id="spx-src"></span>。</p>
+    </div>
+    <div class="cards" id="cards"></div>
+    <div class="panel">
+      <h3 style="margin-bottom:10px">賣 put 口數上限與單日壓力</h3>
+      <div class="kv" id="putkv"></div>
+      <p class="warn" style="margin:12px 0 0">口數是依名目倍數算出的上限，不是建議部位。壓力數字依履約價距離估算，不是回測結果；賣出的 put 隔夜無法停損，而同一天 LEAP 也會下跌。</p>
+    </div>
+  </section>
+
+  <section>
+    <h2>回測表</h2>
+    <div id="tables" style="display:flex;flex-direction:column;gap:16px"></div>
+  </section>
+
+  <section>
+    <h2>限制</h2>
+    <div class="panel"><ul class="notes" id="limits"></ul></div>
+  </section>
+</div>
+
+<script>
+const RD = /*__RESEARCH__*/null;
+const PC = /*__PORTFOLIO__*/null;
+const SPX0 = /*__SPX__*/null;
+const $ = id => document.getElementById(id);
+const el = (tag, text, cls) => { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; };
+const usd = v => isFinite(v) ? "$" + Math.round(v).toLocaleString("en-US") : "–";
+const isNum = s => /^[−\-+]?[\d.,]+%?/.test(String(s)) || String(s).includes(" 至 ");
+
+$("upd").textContent = RD.updated;
+RD.findings.forEach(t => $("findings").appendChild(el("li", t)));
+RD.limits.forEach(t => $("limits").appendChild(el("li", t)));
+
+RD.tables.forEach(t => {
+  const p = el("div", null, "panel tbl");
+  p.appendChild(el("h3", t.title));
+  if (t.note) { const n = el("p", t.note, "muted small"); n.style.margin = "4px 0 10px"; p.appendChild(n); }
+  const tb = el("table"), th = el("tr");
+  t.cols.forEach((c, i) => th.appendChild(el("th", c, i && isNum(t.rows[0][i]) ? "n" : "")));
+  const head = el("thead"); head.appendChild(th); tb.appendChild(head);
+  const body = el("tbody");
+  t.rows.forEach((r, ri) => { const tr = el("tr", null, ri === t.hl ? "hl" : ""); r.forEach((c, i) => tr.appendChild(el("td", c, i && isNum(c) ? "n" : ""))); body.appendChild(tr); });
+  tb.appendChild(body); p.appendChild(tb); $("tables").appendChild(p);
+});
+
+$("in-assets").value = PC.total_assets_usd ?? "";
+$("in-mult").value = PC.put_notional_multiple ?? 1;
+$("in-spx").value = SPX0 ? Math.round(SPX0.spx) : "";
+$("spx-src").textContent = SPX0 ? `（${SPX0.day}）` : "；目前沒有資料，請自行輸入";
+
+function render() {
+  const A = parseFloat($("in-assets").value), S = parseFloat($("in-spx").value), M = parseFloat($("in-mult").value);
+  const cards = $("cards"); cards.textContent = "";
+  PC.portfolios.forEach(pf => {
+    const c = el("div", null, "panel card");
+    c.appendChild(el("h3", pf.name));
+    c.appendChild(el("div", "再平衡：" + pf.rebalance, "muted small"));
+    const st = el("div", null, "stat");
+    [["回測年化", pf.cagr], ["最大回撤（月）", pf.mdd]].forEach(([k, v]) => { const d = el("div", v); d.insertBefore(el("span", k), d.firstChild); st.appendChild(d); });
+    c.appendChild(st);
+    const tb = el("table"), body = el("tbody");
+    Object.entries(pf.weights).forEach(([k, w]) => { const tr = el("tr"); tr.appendChild(el("td", k)); tr.appendChild(el("td", w + "%", "n")); tr.appendChild(el("td", A > 0 ? usd(A * w / 100) : "–", "n")); body.appendChild(tr); });
+    tb.appendChild(body); c.appendChild(tb);
+    if (pf.note) { const n = el("p", pf.note, "muted small"); n.style.margin = "10px 0 0"; c.appendChild(n); }
+    cards.appendChild(c);
+  });
+  const kv = $("putkv"); kv.textContent = "";
+  const ok = A > 0 && S > 0 && M >= 0;
+  const notional = ok ? A * M : NaN;
+  const add = (k, v) => { const d = el("div"); d.appendChild(el("b", v)); d.appendChild(el("span", k)); kv.appendChild(d); };
+  add("目標名目金額", usd(notional));
+  add("SPX 口數上限（每口名目 " + (S > 0 ? usd(S * 100) : "–") + "）", ok ? String(Math.floor(notional / (S * 100))) : "–");
+  add("XSP 口數上限（每口名目 " + (S > 0 ? usd(S * 10) : "–") + "）", ok ? String(Math.floor(notional / (S * 10))) : "–");
+  add("SPX 隔日跌 10%，賣 30 Delta 的估計損失", ok ? usd(notional * 0.10) + "（總資產的 " + (M * 10).toFixed(1) + "%）" : "–");
+  add("SPX 隔日跌 10%，賣 4 Delta 的估計損失", ok ? usd(notional * 0.075) + "（總資產的 " + (M * 7.5).toFixed(1) + "%）" : "–");
+  add("SPX 隔日跌 20%，賣 30 Delta 的估計損失", ok ? usd(notional * 0.20) + "（總資產的 " + (M * 20).toFixed(1) + "%）" : "–");
+}
+["in-assets", "in-spx", "in-mult"].forEach(id => $(id).addEventListener("input", render));
+render();
+</script>

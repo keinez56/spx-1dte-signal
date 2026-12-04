@@ -35,7 +35,7 @@ if not force:
     except Exception as e:  # 讀不到就照跑
         print("檢查線上版本失敗，照常更新：", e)
 py = sys.executable
-for s in ("daily_signal.py", "build_page.py"):
+for s in ("daily_signal.py", "build_page.py", "build_research.py"):
     r = subprocess.run([py, s], cwd=str(Path(__file__).parent))
     if r.returncode != 0:
         print(f"RESULT=ERROR {s} 失敗"); sys.exit(1)
